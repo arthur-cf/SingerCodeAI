@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SingerCode - Assistente de Logica em Python</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div>
+        <h1>SingerCode</h1>
+        <p>Assistente de logica em Python com Judite, Socratico e Adversarial</p>
+      </div>
+      <div class="contador-sessao">
+        Atividades feitas: <strong id="total-atividades">0</strong>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <button class="btn-menu ativo" id="btn-aba-enunciado" onclick="trocarAba('enunciado')">Analisar Enunciado</button>
+      <button class="btn-menu" id="btn-aba-exercicios" onclick="trocarAba('exercicios')">Exercicios Prontos</button>
+      <button class="btn-menu" id="btn-aba-codigo" onclick="trocarAba('codigo')">Analisar Codigo</button>
+      <button class="btn-menu" id="btn-aba-comparativo" onclick="trocarAba('comparativo')">Comparar Metodos</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <section id="sec-enunciado" class="aba ativa">
+      <div class="cartao">
+        <h2>Cole o enunciado do exercicio</h2>
+        <p class="subtexto">O programa divide o problema em etapas, faz perguntas para voce pensar e mostra casos de teste que costumam dar erro.</p>
+
+        <div class="exemplos-rapidos">
+          <span>Testar com exemplo:</span>
+          <button class="btn-chip" onclick="carregarExemplo('estoque')">Produtos e Estoque</button>
+          <button class="btn-chip" onclick="carregarExemplo('media')">Media ate Zero</button>
+          <button class="btn-chip" onclick="carregarExemplo('vogais')">Contar Vogais</button>
+          <button class="btn-chip" onclick="carregarExemplo('matriz')">Transposta Matriz</button>
+        </div>
+
+        <textarea id="texto-enunciado" rows="8" placeholder="Cole aqui o enunciado da questao..."></textarea>
+
+        <div class="acoes">
+          <button class="btn-principal" onclick="analisarEnunciado()">Analisar Enunciado</button>
+          <button class="btn-secundario" onclick="limparEnunciado()">Limpar</button>
+        </div>
+
+        <div id="aviso-bloqueio" class="caixa-aviso escondido"></div>
+      </div>
+
+      <div id="resultado-enunciado" class="escondido">
+        <div class="cartao borda-judite">
+          <div class="cabecalho-card">
+            <h3>Judite - Passo a passo</h3>
+            <span class="etiqueta etiqueta-judite" id="tema-detectado">Tema</span>
+          </div>
+          <div id="fluxo-visual" class="fluxo"></div>
+          <p class="subtexto" id="progresso-etapas">Marque cada etapa conforme for fazendo:</p>
+          <div id="lista-etapas" class="lista-etapas"></div>
+          <p class="dica-judite" id="dica-judite"></p>
+        </div>
+
+        <div class="grade-dupla">
+          <div class="cartao borda-socratico">
+            <div class="cabecalho-card">
+              <h3>Agente Socratico</h3>
+              <span class="etiqueta etiqueta-socratico">Perguntas</span>
+            </div>
+            <div id="lista-perguntas" class="caixa-dialogo"></div>
+
+            <div class="area-duvida">
+              <input type="text" id="input-duvida" placeholder="Tem alguma duvida de logica? Escreva aqui...">
+              <button class="btn-principal" onclick="perguntarDuvida()">Perguntar</button>
+            </div>
+            <div id="resposta-duvida" class="resposta-extra escondido"></div>
+          </div>
+
+          <div class="cartao borda-adversarial">
+            <div class="cabecalho-card">
+              <h3>Agente Adversarial</h3>
+              <span class="etiqueta etiqueta-adversarial">Casos de Teste</span>
+            </div>
+            <p class="subtexto">Veja se a sua solucao nao quebra nesses cenarios:</p>
+            <div id="lista-casos-teste" class="lista-casos"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-exercicios" class="aba">
+      <div class="cartao">
+        <h2>Lista de Exercicios Prontos</h2>
+        <p class="subtexto">Escolha um exercicio abaixo para praticar com a Judite e os agentes.</p>
+        <div class="exemplos-rapidos">
+          <span>Filtrar:</span>
+          <button class="btn-chip" onclick="mostrarExercicios('Todos')">Todos</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Condicionais')">Condicionais</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Lacos')">Lacos</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Listas')">Listas</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Matrizes')">Matrizes</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Strings')">Strings</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Dicionarios')">Dicionarios</button>
+          <button class="btn-chip" onclick="mostrarExercicios('Recursividade')">Recursividade</button>
+        </div>
+      </div>
+
+      <div id="grade-exercicios" class="grade-cards"></div>
+    </section>
+
+    <section id="sec-codigo" class="aba">
+      <div class="cartao">
+        <h2>Analisar meu codigo Python</h2>
+        <p class="subtexto">Cole um codigo seu (ou que voce pegou para estudar) e veja a estrutura e possiveis erros.</p>
+
+        <div class="exemplos-rapidos">
+          <span>Exemplos com erro:</span>
+          <button class="btn-chip" onclick="carregarCodigoExemplo('index')">IndexError</button>
+          <button class="btn-chip" onclick="carregarCodigoExemplo('zero')">Divisao por zero</button>
+          <button class="btn-chip" onclick="carregarCodigoExemplo('loop')">Loop infinito</button>
+        </div>
+
+        <textarea id="texto-codigo" class="editor-codigo" rows="10" placeholder="Cole seu codigo Python aqui..."></textarea>
+        <input type="text" id="texto-erro" placeholder="Mensagem de erro do Python (opcional, ex: IndexError)">
+
+        <div class="acoes">
+          <button class="btn-principal" onclick="analisarCodigo()">Analisar Codigo</button>
+        </div>
+      </div>
+
+      <div id="resultado-codigo" class="escondido">
+        <div class="cartao">
+          <h3>Estrutura encontrada no codigo</h3>
+          <div id="resumo-estruturas" class="grade-numeros"></div>
+        </div>
+
+        <div class="grade-dupla">
+          <div class="cartao borda-socratico">
+            <h3>Orientacao do Agente Socratico</h3>
+            <div id="codigo-socratico"></div>
+          </div>
+
+          <div class="cartao borda-adversarial">
+            <h3>Testes do Agente Adversarial</h3>
+            <div id="codigo-adversarial" class="lista-casos"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-comparativo" class="aba">
+      <div class="cartao">
+        <div class="cabecalho-card">
+          <div>
+            <h2>Comparacao de Metodos</h2>
+            <p class="subtexto">Simulacao comparando copiar resposta pronta vs resolver usando o SingerCode.</p>
+          </div>
+          <button class="btn-principal" onclick="gerarComparativo()">Gerar Nova Simulacao</button>
+        </div>
+        <div id="area-barras" class="area-barras"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
